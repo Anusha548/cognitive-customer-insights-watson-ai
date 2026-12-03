@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+models/*.joblib
+data/customers_demo.csv
+.DS_Store
