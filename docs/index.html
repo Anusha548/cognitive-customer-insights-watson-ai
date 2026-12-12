@@ -1,0 +1,11 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Customer Insights · Anusha RD</title>
+<link rel=stylesheet href="style.css"><script defer src="model.js"></script><script defer src="infer.js"></script><script defer src="sentiment.js"></script><script defer src="pdf.js"></script><script defer src="ui.js"></script></head>
+<body><header><strong><svg viewBox="0 0 40 40" width="35" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#087c73"/><path d="M10 27V17M20 27V9M30 27V14" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/></svg> Customer Insights</strong><a target="_blank" rel="noopener" href="https://github.com/Anusha548/cognitive-customer-insights-watson-ai">GitHub repository ↗</a></header>
+<div class="layout"><aside><form id="form"><h2>Customer details</h2>
+<label>Example profile<select id="sample"><option>Default</option><option>Customer 1</option><option>Customer 2</option></select></label>
+<div id="fields"></div><label>Fictional feedback<textarea maxlength=2000 id="comment" rows=3 placeholder="Try an English comment"></textarea></label>
+<button class="primary">Generate insights</button><p class=muted>Inputs stay in this browser. Use fictional data only.</p></form></aside>
+<main><section class="hero"><div class="eyebrow">COGNITIVE CUSTOMER INSIGHTS</div><h1>Customer review</h1><span>600 synthetic profiles &nbsp; · &nbsp; 3 spending segments</span></section>
+<div class="toolbar"><span id="status" role="status"></span><button id="download">Download PDF</button></div>
+<div id="metrics" class="metrics"></div><nav><button data-tab="insights">Customer insights</button><button data-tab="compare">Compare profiles</button><button data-tab="evaluation">Model evaluation</button></nav>
+<div id="panel"></div><footer>By Anusha RD · Browser edition · Local VADER sentiment · <a href="licenses.txt">Licenses</a></footer></main></div></body></html>

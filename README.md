@@ -1,6 +1,8 @@
 # Cognitive Customer Insights with Watson AI
 
-**[Open the interactive demo](https://anusha-customer-insights.adeptnarwhal4.chatgpt.site)** · No installation or IBM account required.
+**[Interactive demo on GitHub Pages](https://anusha548.github.io/cognitive-customer-insights-watson-ai/)** · [Download ZIP](https://github.com/Anusha548/cognitive-customer-insights-watson-ai/archive/refs/heads/main.zip)
+
+If Pages is unavailable, extract the ZIP and open `docs/index.html` in a browser. Keep the files in `docs/` together. No installation or IBM account is required.
 
 The public browser edition runs the exported v5 model parameters and JavaScript VADER locally in your browser. Try Customer 1 and Customer 2, compare their review scores and download a PDF. Use fictional data only. The browser edition runs independently of the Python servers and does not call Watson. Sentiment scores can differ between VADER implementations.
 
