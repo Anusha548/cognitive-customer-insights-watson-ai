@@ -1,5 +1,9 @@
 # Cognitive Customer Insights with Watson AI
 
+**[Open the interactive demo](https://anusha-customer-insights.adeptnarwhal4.chatgpt.site)** · No installation or IBM account required.
+
+The public browser edition runs the exported v5 model parameters and JavaScript VADER locally in your browser. Try Customer 1 and Customer 2, compare their review scores and download a PDF. Use fictional data only. The browser edition runs independently of the Python servers and does not call Watson. Sentiment scores can differ between VADER implementations.
+
 Explore a synthetic customer profile, compare spending patterns and see why a logistic regression model assigns a higher or standard review priority. The dashboard runs locally with Streamlit, Flask, scikit-learn and VADER. IBM Watson Natural Language Understanding is optional.
 
 This is an educational reconstruction of a Rooman Technologies internship project. It uses simulated data. The Watson adapter has been tested with mocks only. No live IBM deployment or real customer outcomes have been verified.
