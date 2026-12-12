@@ -1,7 +1,30 @@
 <!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Customer Insights · Anusha RD</title>
-<link rel=stylesheet href="style.css"><script defer src="model.js"></script><script defer src="infer.js"></script><script defer src="sentiment.js"></script><script defer src="pdf.js"></script><script defer src="ui.js"></script></head>
-<body><header><strong><svg viewBox="0 0 40 40" width="35" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#087c73"/><path d="M10 27V17M20 27V9M30 27V14" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/></svg> Customer Insights</strong><a target="_blank" rel="noopener" href="https://github.com/Anusha548/cognitive-customer-insights-watson-ai">GitHub repository ↗</a></header>
-<div class="layout"><aside><form id="form"><h2>Customer details</h2>
+<link rel=stylesheet href="style.css"><script defer src="model.js"></script><script defer src="infer.js"></script><script defer src="sentiment.js"></script><script defer src="pdf.js"></script><script defer src="ui.js"></script><script defer src="csv.js"></script><script defer src="demo.js"></script><script defer src="company.js"></script></head>
+<body><header><strong><svg viewBox="0 0 40 40" width="35" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#087c73"/><path d="M10 27V17M20 27V9M30 27V14" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/></svg> Customer Insights</strong><div class="actions"><button id="portfolio" class="chosen">Company</button><button id="single">Individual</button></div><a target="_blank" rel="noopener" href="https://github.com/Anusha548/cognitive-customer-insights-watson-ai">GitHub repository ↗</a></header>
+<div id="company">
+<section class="hero"><div><div class="eyebrow">CUSTOMER INTELLIGENCE &nbsp; / &nbsp; V6</div>
+<h1>Portfolio overview</h1><span id="source"></span></div><div class="actions">
+<button id="import">Import CSV</button><button id="template">Sample CSV</button>
+<button id="restore">Reset demo</button></div></section>
+<input type="file" accept=".csv,text/csv" hidden id="file">
+<details><summary>CSV format &amp; privacy</summary>
+<p>Choose a UTF-8 CSV with a header and up to 5,000 unique profiles (5 MB). Use synthetic or de-identified data only. Files stay in this tab. Reset demo or reload to discard imported data.</p>
+<code>customer_id,age,income,spending_score,website_visits,support_tickets,total_spend,feedback</code>
+<p>Feedback is optional (English, 500 characters maximum). Use IDs of up to 48 letters, digits, underscores or hyphens, beginning with a letter or digit. Use whole numbers for age (18–100), visits and tickets (0–1,000,000). Score range 0–100. Income and spend must be between 0 and 1 billion. Use plain numbers without currency symbols. Invalid imports leave the current dataset intact.</p>
+</details><div id="notice" role="status"></div>
+<div class="filters"><input type="search" id="query" aria-label="Find customer by ID" placeholder="Search customer ID">
+<select id="segment" aria-label="Segment"><option>All segments</option><option>Lower spend</option><option>Mid spend</option><option>Higher spend</option></select>
+<select id="priority" aria-label="Review priority"><option>All priorities</option><option>Higher</option><option>Standard</option></select>
+<select id="tone" aria-label="Sentiment"><option>All feedback</option><option>Positive</option><option>Neutral</option><option>Negative</option><option>No feedback</option></select>
+<button id="clear">Clear filters</button></div>
+<div id="kpis" class="metrics"></div><div id="charts"></div>
+<article id="directory"><div class="toolbar"><h2>Customer directory</h2><div class="actions"><button id="csvout">Export CSV</button><button id="summary">PDF report</button></div></div>
+<div class="toolbar"><small id="count"></small><select id="sort" aria-label="Sort customers"><option>Highest review score</option><option>Highest CLTV</option><option>Most tickets</option><option>Customer ID</option></select></div>
+<div id="rows" class="scroll"></div><div class="toolbar"><button id="prev">Previous</button><small id="pages"></small><button id="next">Next</button></div></article>
+<p class="muted">Models trained on 600 synthetic profiles. Scores rank profiles for review and are not churn probabilities. CLTV is expressed in synthetic units. VADER scores English feedback locally. Recommendations are rules for human review.</p>
+<footer>By Anusha RD · Browser edition · <a href="licenses.txt">Licenses</a></footer>
+<dialog id="detail"><button id="close">Close</button><div id="profile"></div></dialog></div>
+<div class="layout" hidden id="individual"><aside><form id="form"><h2>Customer details</h2>
 <label>Example profile<select id="sample"><option>Default</option><option>Customer 1</option><option>Customer 2</option></select></label>
 <div id="fields"></div><label>Fictional feedback<textarea maxlength=2000 id="comment" rows=3 placeholder="Try an English comment"></textarea></label>
 <button class="primary">Generate insights</button><p class=muted>Inputs stay in this browser. Use fictional data only.</p></form></aside>
