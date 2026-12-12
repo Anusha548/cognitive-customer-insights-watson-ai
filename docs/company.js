@@ -62,8 +62,38 @@ function drawRows(){
 }
 function reset(){for(let k of ['segment','tone','priority','sort'])$(k).selectedIndex=0;$('query').value='';refresh()}
 function replaceData(rows,label){all=rows;origin=label;$('notice').textContent='';$('profile').replaceChildren();reset()}
-$('restore').onclick=()=>{generation++;replaceData(parseCustomers(demoCSV),'Synthetic demo')}
+$('restore').onclick=()=>{generation++;$('receipt').replaceChildren();replaceData(parseCustomers(demoCSV),'Synthetic demo')}
 $('import').onclick=()=>$('file').click()
+// Compare validated values independently of CSV column order and row order.
+function sameProfiles(before, after) {
+ if (before.length !== after.length) return false
+ const records = new Map(before.map(r => [r.id, r]))
+ return after.every(r => {
+  const prev = records.get(r.id)
+  return prev && prev.feedback === r.feedback && prev.x.every((v,i) => v === r.x[i])
+ })
+}
+function showImport(rows, filename) {
+ const before = summary(all), after = summary(rows)
+ const identical = sameProfiles(all, rows)
+ const stamp = new Date().toLocaleString()
+ replaceData(rows, 'Imported CSV')
+ $('notice').className = identical ? 'same' : 'success'
+ $('notice').textContent = identical
+  ? 'Import successful. Identical profiles — the full dataset is unchanged. Try the 100-customer sample to see a difference.'
+  : 'Import successful. Dashboard updated for ' + fmt(rows.length) + ' customers.'
+ const receipt = $('receipt')
+ const heading = document.createElement('strong')
+ heading.textContent = filename + ' · ' + fmt(rows.length) + ' profiles · Imported ' + stamp + ' (local time)'
+ const comparison = document.createElement('small')
+ const change = (a,b) => fmt(a) + ' → ' + fmt(b)
+ comparison.textContent = 'Previous → current dataset (all profiles)   ·   Customers ' + change(before.n,after.n)
+  + '   ·   Higher priority ' + change(before.high,after.high)
+  + '   ·   Negative feedback ' + change(before.tone[2],after.tone[2])
+  + '   ·   Mean CLTV ' + change(Math.round(before.avg),Math.round(after.avg))
+  + ' synthetic units. Filters cleared.'
+ receipt.replaceChildren(heading,comparison)
+}
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
  const token=++generation;e.target.value=''
@@ -71,8 +101,8 @@ $('file').onchange=async e=>{
   if(!file.name.toLowerCase().endsWith('.csv')||file.size>5000000)throw Error('Choose a CSV up to 5 MB.')
   const data=await file.text()
   if(token!==generation)return
-  replaceData(parseCustomers(data),'Imported CSV')
- }catch(err){if(token===generation)$('notice').textContent='Import cancelled. '+err.message+' Previous results retained.'}
+  showImport(parseCustomers(data),file.name)
+ }catch(err){if(token!==generation)return;$('notice').className='error';$('notice').textContent='Import cancelled. '+err.message+' Previous results retained.'}
 }
 $('query').oninput=refresh;for(let k of ['segment','tone','priority','sort'])$(k).onchange=refresh
 $('clear').onclick=reset
@@ -87,6 +117,12 @@ $('rows').onclick=e=>{
 }
 $('close').onclick=()=>$('detail').close()
 function saveCsv(data,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function downloadSubset(size, negativeOnly, name) {
+ const rows = parseCustomers(demoCSV).filter(r => !negativeOnly || r.tone === 'Negative').slice(0,size)
+ saveCsv(Papa.unparse([fieldsCSV,...rows.map(r => [r.id,...r.x,r.feedback])]),name)
+}
+$('small').onclick = () => downloadSubset(100,false,'Sample-100.csv')
+$('complaints').onclick = () => downloadSubset(25,true,'Negative-25.csv')
 $('template').onclick=()=>saveCsv(demoCSV,'Sample-customers.csv')
 $('csvout').onclick=()=>saveCsv(Papa.unparse([['customer_id',...keys,'segment','estimated_cltv','review_score','priority','sentiment','suggestion'],...filtered.map(r=>[r.id,...r.x,r.segmentName,r.value.toFixed(2),r.score.toFixed(4),r.priority,r.tone,r.action])],{escapeFormulae:true}),'Customer-review.csv')
 $('summary').onclick=()=>{

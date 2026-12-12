@@ -1,14 +1,24 @@
-# Cognitive Customer Insights with Watson AI
+# Cognitive Customer Insights — AI/ML Customer Analytics Platform
+
 
 **[Interactive demo on GitHub Pages](https://anusha548.github.io/cognitive-customer-insights-watson-ai/)** · [Download ZIP](https://github.com/Anusha548/cognitive-customer-insights-watson-ai/archive/refs/heads/main.zip)
 
 If Pages is unavailable, extract the ZIP and open `docs/index.html` in a browser. Keep the files in `docs/` together. No installation or IBM account is required.
 
-The public browser edition runs the exported v5 model parameters and JavaScript VADER locally in your browser. Try Customer 1 and Customer 2, compare their review scores and download a PDF. Use fictional data only. The browser edition runs independently of the Python servers and does not call Watson. Sentiment scores can differ between VADER implementations.
+## Try the V7 company dashboard
 
-Explore a synthetic customer profile, compare spending patterns and see why a logistic regression model assigns a higher or standard review priority. The dashboard runs locally with Streamlit, Flask, scikit-learn and VADER. IBM Watson Natural Language Understanding is optional.
+The demo opens with 1,000 synthetic profiles. Download **100 customers**, then choose **Import CSV** and select the downloaded file. The receipt shows the filename, local import time and changes in customer count, review priority, negative feedback and mean estimated lifetime value. Comparisons use all profiles before filtering.
 
-This is an educational reconstruction of a Rooman Technologies internship project. It uses simulated data. The Watson adapter has been tested with mocks only. No live IBM deployment or real customer outcomes have been verified.
+- Try **25 negative reviews** to explore a deliberately selected group. Both smaller files are subsets of the demo.
+- **Reset demo** restores all 1,000 profiles. Importing **Full demo** immediately afterwards shows an identical-data notice. Reordering rows alone does not change the dataset.
+- Search by customer ID, filter by segment, sentiment or review priority and export the selection as CSV or PDF. **Individual** opens the editable examples.
+- Use synthetic or de-identified UTF-8 CSV files up to 5 MB and 5,000 unique profiles. The browser accepts up to 500 characters of feedback per row. See **CSV format & privacy** for exact columns. Imports stay in the tab. Reload or reset to discard them. Invalid files leave the previous results in place.
+
+## Models and IBM Watson
+
+This educational reconstruction of my Rooman Technologies internship project uses the existing V5 model parameters. The 600 development profiles include the original 120 evaluation rows. The 1,000 dashboard examples are separate and have no observed churn outcomes. Review priority is experimental. CLTV uses synthetic units.
+
+The public site uses local JavaScript VADER for English feedback. It makes no IBM calls. The separate Python application uses Streamlit, Flask and scikit-learn with local VADER by default. IBM Watson Natural Language Understanding is optional in Python. Only mocked Watson responses have been tested. Live integration and real-world performance remain unverified.
 
 [Setup guide](SETUP.md) · [Sample PDF](docs/sample-review.pdf) · [Evaluation notes](GAP_REPORT.md)
 
