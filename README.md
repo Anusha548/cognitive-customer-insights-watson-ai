@@ -1,28 +1,79 @@
 # Cognitive Customer Insights — AI/ML Customer Analytics Platform
 
+**[Open the V7 dashboard](https://anusha548.github.io/cognitive-customer-insights-watson-ai/)** · [Local setup](SETUP.md) · [Model evaluation](evaluation.json) · [Limitations](GAP_REPORT.md)
 
-**[Interactive demo on GitHub Pages](https://anusha548.github.io/cognitive-customer-insights-watson-ai/)** · [Download ZIP](https://github.com/Anusha548/cognitive-customer-insights-watson-ai/archive/refs/heads/main.zip)
+Which customers should a support team review first? This dashboard brings spending patterns, support requests and English feedback together so a reviewer can explore a group, inspect one profile and decide what to follow up on.
 
-If Pages is unavailable, extract the ZIP and open `docs/index.html` in a browser. Keep the files in `docs/` together. No installation or IBM account is required.
+I rebuilt this project from my AI/ML internship at Rooman Technologies using synthetic data. The public demo runs in your browser without an installation, account or API key.
 
-## Try the V7 company dashboard
+## Try a CSV import in one minute
 
-The demo opens with 1,000 synthetic profiles. Download **100 customers**, then choose **Import CSV** and select the downloaded file. The receipt shows the filename, local import time and changes in customer count, review priority, negative feedback and mean estimated lifetime value. Comparisons use all profiles before filtering.
+1. Open **Company** and click **100 customers** to download a sample.
+2. Click **Import CSV** and select the file. The receipt shows the filename, local time and changes across the full dataset. A successful import clears active filters.
+3. Set **Review priority** to **Higher**. Select a customer ID to inspect the feedback and suggested follow-up. **Export CSV** and **PDF report** use the filtered selection.
+4. Choose **Reset demo** to restore all 1,000 profiles.
 
-- Try **25 negative reviews** to explore a deliberately selected group. Both smaller files are subsets of the demo.
-- **Reset demo** restores all 1,000 profiles. Importing **Full demo** immediately afterwards shows an identical-data notice. Reordering rows alone does not change the dataset.
-- Search by customer ID, filter by segment, sentiment or review priority and export the selection as CSV or PDF. **Individual** opens the editable examples.
-- Use synthetic or de-identified UTF-8 CSV files up to 5 MB and 5,000 unique profiles. The browser accepts up to 500 characters of feedback per row. See **CSV format & privacy** for exact columns. Imports stay in the tab. Reload or reset to discard them. Invalid files leave the previous results in place.
+### What should change?
 
-## Models and IBM Watson
+| Dashboard measure | Full demo | 100-customer sample |
+| --- | ---: | ---: |
+| Customers | 1,000 | 100 |
+| Higher review priority | 97 | 8 |
+| Negative feedback | 406 | 47 |
+| Mean estimated lifetime value (synthetic units) | 14,876 | 16,024 |
 
-This educational reconstruction of my Rooman Technologies internship project uses the existing V5 model parameters. The 600 development profiles include the original 120 evaluation rows. The 1,000 dashboard examples are separate and have no observed churn outcomes. Review priority is experimental. CLTV uses synthetic units.
+These figures describe the bundled samples. The 97 higher-priority profiles represent a review queue. Their actual churn outcomes are unknown.
 
-The public site uses local JavaScript VADER for English feedback. It makes no IBM calls. The separate Python application uses Streamlit, Flask and scikit-learn with local VADER by default. IBM Watson Natural Language Understanding is optional in Python. Only mocked Watson responses have been tested. Live integration and real-world performance remain unverified.
+**Why do the numbers sometimes stay the same?** The **Full demo** file contains the same 1,000 profiles loaded at startup. V7 detects matching records even when rows are reordered. For a different example, import **25 negative reviews**. This deliberately selected subset illustrates complaint handling.
 
-[Setup guide](SETUP.md) · [Sample PDF](docs/sample-review.pdf) · [Evaluation notes](GAP_REPORT.md)
+## Use your own sample
 
-![Dashboard with a mixed English comment, sentiment breakdown and three model contributions](docs/dashboard.png)
+Use fictional or de-identified data only. Save a comma-separated UTF-8 file with a header, up to 5,000 unique profiles and a maximum size of 5 MB.
+
+```csv
+customer_id,age,income,spending_score,website_visits,support_tickets,total_spend,feedback
+DEMO-001,30,50000,50,8,1,12000,"Support was helpful, but delivery was slow."
+```
+
+- IDs must start with a letter or digit. Use up to 48 ASCII letters, digits, underscores or hyphens. IDs must be unique regardless of case.
+- Age must be a whole number from 18 to 100. Visits and tickets must be whole numbers from 0 to 1,000,000.
+- Spending scores range from 0 to 100. Income and total spend each range from 0 to 1 billion. Omit currency symbols and thousands separators.
+- Only the feedback column is optional. The browser accepts up to 500 characters per comment.
+
+The browser processes the file locally. Invalid imports preserve the previous dataset. Reloading or resetting clears imported data from the dashboard. Downloaded reports remain on your device.
+
+## How the analysis works
+
+| Question | Method | Interpretation |
+| --- | --- | --- |
+| Which customers behave similarly? | K-Means clustering on scaled features | Three groups named by median total spend. A single customer's spend can differ from the group median. |
+| What is the estimated customer lifetime value (CLTV)? | Linear regression | A synthetic value estimate with no validated currency or forecast horizon. |
+| Who should be reviewed first? | Logistic regression using visits, tickets and spending score | An experimental ranking. The app withholds individual churn predictions. |
+| How does the feedback read? | Local VADER sentiment analysis | English wording informs rule-based suggestions. Changing feedback alone leaves the review score unchanged. |
+
+Open **Individual**, submit **Customer 1** and **Customer 2**, then choose **Compare profiles → Review score**. Both examples spend 12,000 units. Compare their support tickets, visits and spending scores to understand why their rankings differ.
+
+![Individual profile showing feedback analysis and review score contributions](docs/dashboard.png)
+
+## How well did the review rule perform?
+
+| Profiles | Purpose |
+| --- | --- |
+| 600 synthetic profiles | Model development, including 120 rows reviewed during development |
+| 1,000 separate examples | Interactive company dashboard and downloadable subsets |
+| 12,000 additional simulations | Evaluation of the review rule against simulated outcomes |
+
+The rule flagged 1,180 profiles for review. Of those, 180 were simulated churners and 1,000 were false alarms. It missed 828 of the 1,008 simulated churners. **Precision was 15.25% and recall was 17.86%.** The low recall means most simulated churners went undetected. The score is unsuitable for automated retention decisions.
+
+![Confusion matrix and evaluation metrics for simulated churn](docs/evaluation.png)
+
+[Recorded metrics](evaluation.json) · [Evaluation notes and remaining gaps](GAP_REPORT.md)
+
+## Browser and Python editions
+
+The [browser edition](docs/index.html) uses exported V5 model parameters and JavaScript VADER. To run it offline, open `docs/index.html` from a local copy and keep the files in `docs/` together. The company dashboard and bulk imports run entirely in the browser.
+
+The Python edition trains the models with scikit-learn and serves individual reviews through Flask and Streamlit. **IBM Watson Natural Language Understanding is optional in Python only.** The adapter has been tested with mocked responses. Live Watson integration remains unverified. The public dashboard makes no IBM calls. Use fictional comments when testing the optional service.
 
 ## Quick start on Ubuntu or WSL
 
@@ -37,9 +88,7 @@ bash start.sh
 
 Open [the local dashboard](http://127.0.0.1:8505). The script trains the models, runs the tests and starts the API on port 5055. Keep the terminal open. For Windows or separate server processes, follow [SETUP.md](SETUP.md).
 
-Submit **Customer 1** and **Customer 2** in turn. Open **Compare profiles** and choose **Review score**. Both examples spend 12,000 units, but they have different ticket counts, visits and spending scores. Change only the feedback to see how the suggested follow-up changes while the review score stays fixed.
-
-## How the components connect
+### Python workflow
 
 ```mermaid
 flowchart TD
@@ -56,45 +105,26 @@ flowchart TD
     F --> J["PDF review brief"]
 ```
 
-## How useful is the review queue?
+## Flask API
 
-On 12,000 additional simulated profiles, the ranking flagged 1,180 for review. Of those, 180 were simulated churners. It missed 828 of the 1,008 churners overall. **Precision was 15.25% and recall was 17.86%.** The app withholds individual churn predictions. The review score is experimental and should not be interpreted as a probability.
-
-![Evaluation showing false alarms, missed churners and model metrics](docs/evaluation.png)
-
-[Run locally](SETUP.md) · [Evaluation and remaining gaps](GAP_REPORT.md) · [Recorded metrics](evaluation.json)
-
-## Explore one customer
-
-Start the two servers using the setup guide. Submit the default profile with “Support was helpful”. With IBM settings empty, VADER scores the English wording locally. Compare “good” with “not good”. A lone “slow” is neutral in this version. Use fictional feedback only.
-
-| Component | What it does |
+| Endpoint | Purpose |
 | --- | --- |
-| train_models.py | Generates 600 profiles, compares models, saves the fitted bundle and evaluation JSON |
-| schema.py | Defines the ordered features and request limits |
-| app.py | Checks the bundle at startup and serves predictions from memory |
-| sentiment.py | Skips blank feedback, uses offline VADER by default or calls Watson when configured |
-| streamlit_app.py | Displays a K-Means ID, CLTV estimate, feedback and the churn warning |
-| test_demo.py | Exercises the API, service handling and Streamlit form |
+| `GET /health` | Check whether the process is running |
+| `GET /ready` | Check model availability. Returns 503 if the bundle is unavailable |
+| `POST /predict` | Submit a single JSON profile without a customer ID |
 
-## HTTP contract
+With the local API running, try this request from Ubuntu or WSL.
 
-GET /health checks the process. GET /ready returns 503 until a valid bundle is loaded at startup. POST /predict accepts a JSON object such as
-
-```json
-{"age":30,"income":50000,"spending_score":50,"website_visits":8,"support_tickets":1,"total_spend":12000,"feedback":"Support was helpful"}
+```bash
+curl -sS http://127.0.0.1:5055/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"age":30,"income":50000,"spending_score":50,"website_visits":8,"support_tickets":1,"total_spend":12000,"feedback":"Support was helpful"}'
 ```
 
-Age is an integer from 18 to 100. Scores range from 0 to 100. Visits and tickets are whole counts from 0 to 1,000,000. Income and total spend range from 0 to 1 billion. These are demo input limits. All six numbers must be finite. Feedback is optional text up to 2,000 characters. Unknown fields are rejected.
+The API accepts the same six numeric fields as the CSV and up to 2,000 characters of optional feedback. It rejects unknown fields. Invalid requests return 400, oversized requests return 413 and unavailable models return 503.
 
-Expect customer_segment, estimated_cltv, churn_prediction, churn_score, threshold, sentiment and note. **Client migration** — churn_score replaces churn_probability and review_priority is higher or standard. Handle the withheld label. Check sentiment.label for error even on HTTP 200. Invalid data returns 400, oversized requests 413 and unavailable models 503.
+Use `review_priority` and `churn_score` in new clients. The experimental score replaces `churn_probability`. The API returns `churn_prediction` as `withheld`. Check `sentiment.label` for service errors even on HTTP 200.
 
-This project contains synthetic examples and local models. No business impact, original production source or hosted Watson endpoint is established.
+The three `explanation.terms` describe contributions in log-odds relative to training means. Adding them to `explanation.intercept` and applying the logistic function reproduces the score before rounding. These contributions describe model associations. They do not establish causation.
 
-## Reading the new panels
-
-[VADER](https://github.com/cjhutto/vaderSentiment) is a rule-based English sentiment analyzer. Its lexicon is bundled with the installed package. Compound scores at or above +0.05 are positive and at or below −0.05 are negative. Intermediate scores are neutral. Blank feedback skips analysis. Positive, neutral and negative shares are rounded text proportions. They do not express certainty. Mixed wording prompts a clarification when both positive and negative shares are present. Sarcasm and non-English feedback may be unreliable.
-
-The API returns explanation.intercept and three explanation.terms. Each effect equals the fitted coefficient multiplied by the standardized input. Summing these effects and the intercept gives the logit. Applying the sigmoid reproduces the review score before display rounding. The customer's value is compared with the training mean, with other inputs held fixed. This explains model behavior, not causal effects. Feedback cannot change this ranking.
-
-The PDF omits raw feedback. No customer outreach occurs. The optional IBM adapter requires explicit selection and has only been tested with mocks. The local and IBM scores should not be compared as interchangeable scales.
+[Sample individual report](docs/sample-review.pdf) · [Training code](train_models.py) · [API](app.py) · [Sentiment adapter](sentiment.py) · [Browser dependencies and licenses](docs/licenses.txt)
