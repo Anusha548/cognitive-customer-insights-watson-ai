@@ -6,6 +6,10 @@ Which customers should a support team review first? This dashboard brings spendi
 
 I rebuilt this project from my AI/ML internship at Rooman Technologies using synthetic data. The public demo runs in your browser without an installation, account or API key.
 
+![V7 company dashboard with 1,000 synthetic customers, review priorities, spending segments and feedback](examples/company.png)
+
+[Company report for the 97 higher-priority profiles](examples/higher-priority.pdf) · [Individual report](docs/sample-review.pdf) · [Version history](CHANGELOG.md)
+
 ## Try a CSV import in one minute
 
 1. Open **Company** and click **100 customers** to download a sample.
@@ -128,3 +132,15 @@ Use `review_priority` and `churn_score` in new clients. The experimental score r
 The three `explanation.terms` describe contributions in log-odds relative to training means. Adding them to `explanation.intercept` and applying the logistic function reproduces the score before rounding. These contributions describe model associations. They do not establish causation.
 
 [Sample individual report](docs/sample-review.pdf) · [Training code](train_models.py) · [API](app.py) · [Sentiment adapter](sentiment.py) · [Browser dependencies and licenses](docs/licenses.txt)
+
+
+## Repository guide
+
+| Task | Files |
+| --- | --- |
+| Change company filters, imports, comparisons or reports | [company.js](docs/company.js), [index.html](docs/index.html), [style.css](docs/style.css) |
+| Review individual scoring and explanations | [infer.js](docs/infer.js), [ui.js](docs/ui.js) |
+| Rebuild the synthetic sample and exported parameters | [export_browser.py](export_browser.py) |
+| Verify the dashboard in Chromium | [check_browser.py](check_browser.py) and [test instructions](SETUP.md#browser-checks) |
+| Review Python request validation and service tests | [schema.py](schema.py), [test_demo.py](test_demo.py), [test_v5.py](test_v5.py) |
+| Check browser dependency licenses | [licenses.txt](docs/licenses.txt) |

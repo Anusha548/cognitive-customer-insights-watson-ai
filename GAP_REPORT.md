@@ -1,6 +1,12 @@
 # Evaluation and remaining gaps
 
-Based on [snapshot 555892c](https://github.com/Anusha548/cognitive-customer-insights-watson-ai/tree/555892c94ca105c66a27f394c9f3594a15b99ad0). The changes are local. The simulator and original training split are unchanged. The three predictors were chosen with knowledge of the synthetic churn formula. Unweighted logistic regression uses standardized features and alpha 10. The cutoff is the 90th percentile of five-fold out-of-fold training scores (0.1223). A roughly 10% review budget is an illustrative assumption. The cutoff cannot guarantee a fixed queue size.
+## V7 scope
+
+The [original reconstruction](https://github.com/Anusha548/cognitive-customer-insights-watson-ai/tree/555892c94ca105c66a27f394c9f3594a15b99ad0) predates the public [V7 dashboard](https://anusha548.github.io/cognitive-customer-insights-watson-ai/). GitHub Pages serves the browser edition. Flask, Streamlit and the optional Watson adapter run separately. The [version history](CHANGELOG.md) distinguishes interface changes from model changes.
+
+## P0 · Review quality
+
+The three predictors were chosen with knowledge of the synthetic churn formula. Unweighted logistic regression uses standardized features and alpha 10. The cutoff is the 90th percentile of five-fold out-of-fold training scores (0.1223). A roughly 10% review budget is an illustrative assumption. The cutoff cannot guarantee a fixed queue size.
 
 | Sample | TN | FP | FN | TP | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -14,7 +20,11 @@ Watson now uses SentimentOptions. SDK success and failure were mocked. Live auth
 
 ## P1 · Reliability
 
-Shared named features, numeric and text validation, sanitized service errors, startup caching, readiness checks and separate SDK dependencies are implemented. Twelve tests passed in each Linux Python 3.12.16 environment. Both passed pip check. Streamlit AppTest used a real local Flask server. Windows, hosted CI and manual browser testing remain unverified.
+Shared named features, numeric and text validation, sanitized service errors, startup caching, readiness checks and separate SDK dependencies are implemented. The [V7 Python checks](https://github.com/Anusha548/cognitive-customer-insights-watson-ai/actions/runs/49002222558) passed across the Ubuntu and Windows matrix. The separate [browser checks](check_browser.py) exercise Chromium locally, including sample replacement and invalid imports. The 100-customer import was also confirmed manually on GitHub Pages.
+
+The import receipt compares entire datasets. Counts change with sample selection and cannot establish a trend over time. Reimporting identical records clears filters and reports the match. The 25 negative comments are deliberately selected. VADER English sentiment can misread sarcasm or mixed languages. The sample comments were assigned independently of simulated customer behaviour.
+
+Remaining work includes cross-browser and assistive technology testing, multilingual sentiment evaluation and checking field definitions against any authorized business dataset before interpreting scores.
 
 ## P2 · Interpretation and deployment
 
