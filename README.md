@@ -1,12 +1,12 @@
 # Cognitive Customer Insights — AI/ML Customer Analytics Platform
 
-**[Open the V7 dashboard](https://anusha548.github.io/cognitive-customer-insights-watson-ai/)** · [Local setup](SETUP.md) · [Model evaluation](evaluation.json) · [Limitations](GAP_REPORT.md)
+**[Open the dashboard](https://anusha548.github.io/cognitive-customer-insights-watson-ai/)** · [Local setup](SETUP.md) · [Model evaluation](evaluation.json) · [Limitations](GAP_REPORT.md)
 
 Which customers should a support team review first? This dashboard brings spending patterns, support requests and English feedback together so a reviewer can explore a group, inspect one profile and decide what to follow up on.
 
 I rebuilt this project from my AI/ML internship at Rooman Technologies using synthetic data. The public demo runs in your browser without an installation, account or API key.
 
-![V7 company dashboard with 1,000 synthetic customers, review priorities, spending segments and feedback](examples/company.png)
+![Company dashboard with 1,000 synthetic customers, review priorities, spending segments and feedback](examples/company.png)
 
 [Company report for the 97 higher-priority profiles](examples/higher-priority.pdf) · [Individual report](docs/sample-review.pdf) · [Version history](CHANGELOG.md)
 
@@ -28,7 +28,7 @@ I rebuilt this project from my AI/ML internship at Rooman Technologies using syn
 
 These figures describe the bundled samples. The 97 higher-priority profiles represent a review queue. Their actual churn outcomes are unknown.
 
-**Why do the numbers sometimes stay the same?** The **Full demo** file contains the same 1,000 profiles loaded at startup. V7 detects matching records even when rows are reordered. For a different example, import **25 negative reviews**. This deliberately selected subset illustrates complaint handling.
+**Why do the numbers sometimes stay the same?** The **Full demo** file contains the same 1,000 profiles loaded at startup. The dashboard detects matching records even when rows are reordered. For a different example, import **25 negative reviews**. This deliberately selected subset illustrates complaint handling.
 
 ## Use your own sample
 
@@ -75,7 +75,7 @@ The rule flagged 1,180 profiles for review. Of those, 180 were simulated churner
 
 ## Browser and Python editions
 
-The [browser edition](docs/index.html) uses exported V5 model parameters and JavaScript VADER. To run it offline, open `docs/index.html` from a local copy and keep the files in `docs/` together. The company dashboard and bulk imports run entirely in the browser.
+The [browser edition](docs/index.html) uses exported model parameters and JavaScript VADER. To run it offline, open `docs/index.html` from a local copy and keep the files in `docs/` together. The company dashboard and bulk imports run entirely in the browser.
 
 The Python edition trains the models with scikit-learn and serves individual reviews through Flask and Streamlit. **IBM Watson Natural Language Understanding is optional in Python only.** The adapter has been tested with mocked responses. Live Watson integration remains unverified. The public dashboard makes no IBM calls. Use fictional comments when testing the optional service.
 
@@ -142,5 +142,5 @@ The three `explanation.terms` describe contributions in log-odds relative to tra
 | Review individual scoring and explanations | [infer.js](docs/infer.js), [ui.js](docs/ui.js) |
 | Rebuild the synthetic sample and exported parameters | [export_browser.py](export_browser.py) |
 | Verify the dashboard in Chromium | [check_browser.py](check_browser.py) and [test instructions](SETUP.md#browser-checks) |
-| Review Python request validation and service tests | [schema.py](schema.py), [test_demo.py](test_demo.py), [test_v5.py](test_v5.py) |
+| Review Python request validation and service tests | [schema.py](schema.py), [test_demo.py](test_demo.py), [additional tests](test_v5.py) |
 | Check browser dependency licenses | [licenses.txt](docs/licenses.txt) |
