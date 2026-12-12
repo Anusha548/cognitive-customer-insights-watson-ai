@@ -5,3 +5,11 @@ __pycache__/
 models/*.joblib
 data/customers_demo.csv
 .DS_Store
+
+.venv*/
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.joblib

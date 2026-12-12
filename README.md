@@ -1,89 +1,84 @@
 # Cognitive Customer Insights with Watson AI
 
-A reproducible learning/demo implementation based on the workflow and code examples in the Rooman Technologies internship report.
+Explore a synthetic customer profile, compare spending patterns and see why a logistic regression model assigns a higher or standard review priority. The dashboard runs locally with Streamlit, Flask, scikit-learn and VADER. IBM Watson Natural Language Understanding is optional.
 
-## What it demonstrates
-- Customer data preparation and feature scaling
-- Customer segmentation with K-Means (and optional DBSCAN exploration)
-- Churn classification with Logistic Regression
-- Customer Lifetime Value (CLTV) estimation with Linear Regression
-- Customer feedback sentiment analysis (IBM Watson NLU when configured; simple local demo fallback otherwise)
-- Flask REST API and Streamlit interface
+This is an educational reconstruction of a Rooman Technologies internship project. It uses simulated data. The Watson adapter has been tested with mocks only. No live IBM deployment or real customer outcomes have been verified.
 
-> **Important:** The internship report describes the project design, sample snippets, candidate algorithms, and possible deployment approach. It does not provide a complete, verified production codebase, dataset, trained model files, or confirmed cloud deployment. This repository is a reconstructed, runnable educational implementation based on those descriptions. It uses generated demo data, not company/customer data. Do not describe it as the original source code or a production deployment.
+[Setup guide](SETUP.md) · [Sample PDF](docs/sample-review.pdf) · [Evaluation notes](GAP_REPORT.md)
 
-## Project structure
-```text
-.
-├── app.py                 # Flask API
-├── train_models.py       # Creates demo data, trains models, saves artifacts
-├── streamlit_app.py      # Interactive UI calling Flask API
-├── sentiment.py          # Optional IBM Watson NLU integration
-├── requirements.txt
-├── .env.example
-├── data/
-│   └── customers_demo.csv  # Generated on first training run
-└── models/                 # Model artifacts generated on first training run
-```
+![Dashboard with a mixed English comment, sentiment breakdown and three model contributions](docs/dashboard.png)
 
-## Setup
-Python 3.10+ recommended.
+## Quick start on Ubuntu or WSL
+
+Use Python 3.12 with venv and curl installed. Run these commands from the repository root. No IBM account or API key is needed for the local demo.
 
 ```bash
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
+python3.12 -m venv .venv
 source .venv/bin/activate
-
-pip install -r requirements.txt
-python train_models.py
+python -m pip install -r lock-linux.txt
+bash start.sh
 ```
 
-The training script generates a synthetic customer dataset in `data/customers_demo.csv`, trains the models, prints evaluation metrics, and writes model artifacts into `models/`.
+Open [the local dashboard](http://127.0.0.1:8505). The script trains the models, runs the tests and starts the API on port 5055. Keep the terminal open. For Windows or separate server processes, follow [SETUP.md](SETUP.md).
 
-## Run the API
-```bash
-python app.py
+Submit **Customer 1** and **Customer 2** in turn. Open **Compare profiles** and choose **Review score**. Both examples spend 12,000 units, but they have different ticket counts, visits and spending scores. Change only the feedback to see how the suggested follow-up changes while the review score stays fixed.
+
+## How the components connect
+
+```mermaid
+flowchart TD
+    A["600 synthetic profiles"] --> B["Train and evaluate models"]
+    B --> C["Local model bundle"]
+    B --> D["Evaluation metrics and segment medians"]
+    C --> E["Flask prediction API"]
+    D --> F["Streamlit dashboard"]
+    F -->|Submit profile| E
+    E -->|Score and explain| F
+    E --> G{"Feedback provider"}
+    G -->|Default| H["Local VADER"]
+    G -->|Explicit opt-in| I["IBM Watson NLU"]
+    F --> J["PDF review brief"]
 ```
-API runs at `http://127.0.0.1:5000`.
 
-Example request:
-```bash
-curl -X POST http://127.0.0.1:5000/predict \
-  -H "Content-Type: application/json" \
-  -d '{"age": 30, "income": 50000, "spending_score": 65, "website_visits": 12, "support_tickets": 1, "total_spend": 12000, "feedback": "I love the service"}'
+## How useful is the review queue?
+
+On 12,000 additional simulated profiles, the ranking flagged 1,180 for review. Of those, 180 were simulated churners. It missed 828 of the 1,008 churners overall. **Precision was 15.25% and recall was 17.86%.** The app withholds individual churn predictions. The review score is experimental and should not be interpreted as a probability.
+
+![Evaluation showing false alarms, missed churners and model metrics](docs/evaluation.png)
+
+[Run locally](SETUP.md) · [Evaluation and remaining gaps](GAP_REPORT.md) · [Recorded metrics](evaluation.json)
+
+## Explore one customer
+
+Start the two servers using the setup guide. Submit the default profile with “Support was helpful”. With IBM settings empty, VADER scores the English wording locally. Compare “good” with “not good”. A lone “slow” is neutral in this version. Use fictional feedback only.
+
+| Component | What it does |
+| --- | --- |
+| train_models.py | Generates 600 profiles, compares models, saves the fitted bundle and evaluation JSON |
+| schema.py | Defines the ordered features and request limits |
+| app.py | Checks the bundle at startup and serves predictions from memory |
+| sentiment.py | Skips blank feedback, uses offline VADER by default or calls Watson when configured |
+| streamlit_app.py | Displays a K-Means ID, CLTV estimate, feedback and the churn warning |
+| test_demo.py | Exercises the API, service handling and Streamlit form |
+
+## HTTP contract
+
+GET /health checks the process. GET /ready returns 503 until a valid bundle is loaded at startup. POST /predict accepts a JSON object such as
+
+```json
+{"age":30,"income":50000,"spending_score":50,"website_visits":8,"support_tickets":1,"total_spend":12000,"feedback":"Support was helpful"}
 ```
 
-## Run the Streamlit interface
-Keep Flask running in one terminal, then run:
-```bash
-streamlit run streamlit_app.py
-```
+Age is an integer from 18 to 100. Scores range from 0 to 100. Visits and tickets are whole counts from 0 to 1,000,000. Income and total spend range from 0 to 1 billion. These are demo input limits. All six numbers must be finite. Feedback is optional text up to 2,000 characters. Unknown fields are rejected.
 
-## Optional IBM Watson Natural Language Understanding
-The report includes IBM Watson NLU sentiment-analysis examples. To use the live service:
-1. Copy `.env.example` to `.env`.
-2. Add your IBM Watson NLU API key and service URL.
-3. Install dependencies (already listed in requirements).
-4. Restart the Flask API.
+Expect customer_segment, estimated_cltv, churn_prediction, churn_score, threshold, sentiment and note. **Client migration** — churn_score replaces churn_probability and review_priority is higher or standard. Handle the withheld label. Check sentiment.label for error even on HTTP 200. Invalid data returns 400, oversized requests 413 and unavailable models 503.
 
-Never commit `.env` or API credentials. If credentials are not configured, the API uses a small local keyword-based fallback for demonstration only; it is not a substitute for Watson NLU.
+This project contains synthetic examples and local models. No business impact, original production source or hosted Watson endpoint is established.
 
-## API
-`POST /predict` accepts:
-- `age` (18–100)
-- `income` (numeric)
-- `spending_score` (0–100)
-- `website_visits` (non-negative integer)
-- `support_tickets` (non-negative integer)
-- `total_spend` (numeric)
-- `feedback` (optional text)
+## Reading the new panels
 
-Returns customer segment, churn prediction, estimated CLTV, and sentiment result.
+[VADER](https://github.com/cjhutto/vaderSentiment) is a rule-based English sentiment analyzer. Its lexicon is bundled with the installed package. Compound scores at or above +0.05 are positive and at or below −0.05 are negative. Intermediate scores are neutral. Blank feedback skips analysis. Positive, neutral and negative shares are rounded text proportions. They do not express certainty. Mixed wording prompts a clarification when both positive and negative shares are present. Sarcasm and non-English feedback may be unreliable.
 
-## Limitations
-- Synthetic data is used so the project runs without private customer records.
-- Demo model metrics are not evidence of business performance.
-- The report lists additional algorithms (DBSCAN, Decision Tree, Random Forest, SVM, SVR, collaborative/content-based recommendations, RNNs) as possible approaches. This compact implementation uses a subset to provide an end-to-end working example.
-- Cloud deployment is not included.
+The API returns explanation.intercept and three explanation.terms. Each effect equals the fitted coefficient multiplied by the standardized input. Summing these effects and the intercept gives the logit. Applying the sigmoid reproduces the review score before display rounding. The customer's value is compared with the training mean, with other inputs held fixed. This explains model behavior, not causal effects. Feedback cannot change this ranking.
+
+The PDF omits raw feedback. No customer outreach occurs. The optional IBM adapter requires explicit selection and has only been tested with mocks. The local and IBM scores should not be compared as interchangeable scales.
