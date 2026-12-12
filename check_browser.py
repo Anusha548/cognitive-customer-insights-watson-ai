@@ -82,6 +82,13 @@ def check(page, tmp, capture):
     expect(el("receipt")).to_be_empty()
     metrics("1,000", "97", "14,876", "406")
     el("single").click()
+    expect(el("metrics")).to_contain_text("No feedback")
+    if capture:
+        page.screenshot(path=ROOT / "docs/dashboard.png", full_page=True)
+    page.locator('[data-tab="evaluation"]').click()
+    if capture:
+        page.screenshot(path=ROOT / "docs/evaluation.png", full_page=True)
+    page.locator('[data-tab="insights"]').click()
     el("sample").select_option(label="Customer 1")
     expect(el("metrics")).to_contain_text("26,124.88")
     el("portfolio").click()

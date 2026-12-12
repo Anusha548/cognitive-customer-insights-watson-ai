@@ -57,7 +57,7 @@ The browser processes the file locally. Invalid imports preserve the previous da
 
 Open **Individual**, submit **Customer 1** and **Customer 2**, then choose **Compare profiles → Review score**. Both examples spend 12,000 units. Compare their support tickets, visits and spending scores to understand why their rankings differ.
 
-![Individual profile showing feedback analysis and review score contributions](docs/dashboard.png)
+![Individual dashboard with the default customer profile, no feedback and standard review priority](docs/dashboard.png)
 
 ## How well did the review rule perform?
 

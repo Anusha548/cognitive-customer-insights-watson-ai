@@ -87,4 +87,4 @@ python3.12 -m venv .venv_browser
 .venv_browser/bin/python check_browser.py
 ```
 
-Set `CHROMIUM_PATH` to use an existing compatible browser executable. The test opens the local website, checks all three samples, reordered data, rejected duplicates, search, filters, pagination, individual scoring, CSV and PDF exports, and page width at 390 pixels. It uses temporary files. Add `--capture` to refresh the company screenshot and filtered PDF under `examples/` using only the bundled demo.
+Set `CHROMIUM_PATH` to use an existing compatible browser executable. The test opens the local website, checks all three samples, reordered data, rejected duplicates, search, filters, pagination, individual scoring, CSV and PDF exports, and page width at 390 pixels. It uses temporary files. Add `--capture` to refresh the company screenshot and filtered PDF under `examples/` and the Individual and Model evaluation screenshots under `docs/`. All captures use the bundled demo.
